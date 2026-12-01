@@ -2,90 +2,58 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class StudentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): View
+    public function index()
     {
-        $students = Student::orderBy('created_at', 'desc')->get();
-
-        return view('students.index', compact('students'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): View
-    {
-        return view('students.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:students'],
-            'phone' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string'],
-            'date_of_birth' => ['required', 'date'],
+        return view('student.list', [
+            'students' => Student::all(),
         ]);
-
-        Student::create($validated);
-
-        return redirect()->route('students.index')->with('success', 'Student created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Student $student): View
+    public function create()
     {
-        return view('students.show', compact('student'));
+        return view('student.create');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Student $student): View
+    public function store(StoreStudentRequest $request)
     {
-        return view('students.edit', compact('student'));
+        $student = Student::create($request->validated());
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', "Student {$student->name} created successfully!");
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Student $student): RedirectResponse
+    public function show(Student $student)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:students,email,'.$student->id],
-            'phone' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string'],
-            'date_of_birth' => ['required', 'date'],
-        ]);
-
-        $student->update($validated);
-
-        return redirect()->route('students.index')->with('success', 'Student updated successfully.');
+        return view('student.detail', ['student' => $student]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Student $student): RedirectResponse
+    public function edit(Student $student)
+    {
+        return view('student.edit', ['student' => $student]);
+    }
+
+    public function update(UpdateStudentRequest $request, Student $student)
+    {
+        $student->update($request->validated());
+
+        return redirect()
+            ->route('students.show', $student)
+            ->with('success', 'Student updated successfully!');
+    }
+
+    public function destroy(Student $student)
     {
         $student->delete();
 
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully.');
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student deleted successfully!');
     }
 }
