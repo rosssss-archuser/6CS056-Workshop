@@ -1,19 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Training Institute')</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <nav>
-        <a href="{{ route('students.index') }}">Students</a> |
-        <a href="{{ route('courses.index') }}">Courses</a>
-    </nav>
-    <hr>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+    <div class="flex min-h-screen flex-col">
+        <x-navbar />
 
-    @if(session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
+        <main class="mx-auto flex w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <div class="w-full">
+                @if(session('success'))
+                    <div class="mb-6">
+                        <x-alert>{{ session('success') }}</x-alert>
+                    </div>
+                @endif
 
-    @yield('content')
+                @yield('content')
+            </div>
+        </main>
+
+        <x-footer />
+    </div>
 </body>
 </html>

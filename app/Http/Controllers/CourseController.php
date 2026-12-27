@@ -17,7 +17,7 @@ class CourseController extends Controller
             ? Course::all()
             : $user->courses()->get();
 
-        return view('course.list', compact('courses'));
+        return view('courses.index', compact('courses'));
     }
 
     public function create()
